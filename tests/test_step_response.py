@@ -1,7 +1,9 @@
 import csv
+import io
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 from step_response_lab import analyze, main
@@ -85,6 +87,17 @@ class StepResponseTests(unittest.TestCase):
     def test_cli_prints_json(self):
         path = self.write_csv("time_s,setpoint,output\n0,0,0\n1,1,0\n2,1,1\n3,1,1\n")
         self.assertEqual(main([str(path), "--json"]), 0)
+
+    def test_cli_marks_unsettled_response_without_appending_units(self):
+        path = self.write_csv(
+            "time_s,setpoint,output\n"
+            "0,0,0\n1,1,0\n2,1,0.5\n3,1,1.2\n4,1,0.8\n5,1,1.2\n"
+        )
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(main([str(path), "--tail-fraction", "0.4"]), 0)
+        self.assertIn("Settling time: not settled\n", output.getvalue())
+        self.assertNotIn("not settled s", output.getvalue())
 
     def test_cli_returns_error_for_missing_file(self):
         self.assertEqual(main(["/missing/step-response.csv"]), 2)

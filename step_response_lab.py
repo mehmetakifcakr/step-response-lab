@@ -158,8 +158,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Step time: {metrics.step_time_s:g} s")
         print(f"Initial output: {metrics.initial_output:g}")
         print(f"Final output: {metrics.final_output:g}")
-        print(f"10–90% rise time: {metrics.rise_time_s if metrics.rise_time_s is not None else 'not reached'} s")
-        print(f"Settling time: {metrics.settling_time_s if metrics.settling_time_s is not None else 'not settled'} s")
+        if metrics.rise_time_s is None:
+            print("10–90% rise time: not reached")
+        else:
+            print(f"10–90% rise time: {metrics.rise_time_s:g} s")
+        if metrics.settling_time_s is None:
+            print("Settling time: not settled")
+        else:
+            print(f"Settling time: {metrics.settling_time_s:g} s")
         print(f"Overshoot: {metrics.overshoot_percent:.2f}%")
     return 0
 
