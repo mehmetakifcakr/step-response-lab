@@ -62,6 +62,15 @@ class StepResponseTests(unittest.TestCase):
         self.assertGreater(metrics.overshoot_percent, 0)
         self.assertIsNone(metrics.settling_time_s)
 
+    def test_settling_time_starts_after_the_last_out_of_band_sample(self):
+        path = self.write_csv(
+            "time_s,setpoint,output\n"
+            "0,0,0\n1,1,0\n2,1,0.3\n3,1,1.1\n"
+            "4,1,0.95\n5,1,1.0\n6,1,1.0\n7,1,1.0\n"
+        )
+        metrics = analyze(path, tail_fraction=0.5)
+        self.assertAlmostEqual(metrics.settling_time_s, 4.0)
+
     def test_second_setpoint_transition_is_rejected(self):
         path = self.write_csv("time_s,setpoint,output\n0,0,0\n1,1,0\n2,2,1\n")
         with self.assertRaisesRegex(ValueError, "only one setpoint transition"):
