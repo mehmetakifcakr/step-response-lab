@@ -117,10 +117,13 @@ def analyze(path: str | Path, settling_band: float = 0.02, tail_fraction: float 
     rise_time = None if ten_percent is None or ninety_percent is None else max(0.0, ninety_percent - ten_percent)
 
     allowed_error = abs(response_amplitude) * settling_band
-    settled_index = next(
-        (i for i in range(len(post_outputs)) if all(abs(value - final_output) <= allowed_error for value in post_outputs[i:])),
-        None,
-    )
+    settled_index = None
+    suffix_is_settled = True
+    for index in range(len(post_outputs) - 1, -1, -1):
+        if abs(post_outputs[index] - final_output) > allowed_error:
+            suffix_is_settled = False
+        if suffix_is_settled:
+            settled_index = index
     settling_time = None if settled_index is None else post_times[settled_index] - post_times[0]
     peak_deviation = max(0.0, max(direction * (value - final_output) for value in post_outputs))
     overshoot_percent = 100.0 * peak_deviation / abs(response_amplitude)
