@@ -17,6 +17,25 @@ python3 -m unittest discover -s tests -v
 
 Expected input columns are `time_s`, `setpoint`, and `output`. The file must contain one stable setpoint before a single transition and one stable setpoint after it. Timestamps must be finite and strictly increasing. A second setpoint change is rejected instead of silently combining multiple tests.
 
+## Read the sample output
+
+The bundled CSV is a synthetic motor response. Run the JSON command above and look for these values (rounded here):
+
+| Metric | Expected value |
+| --- | ---: |
+| Step timestamp | 1.00 s |
+| 10–90% rise time | 0.87 s |
+| Settling time with a 2% band | 1.40 s |
+| Overshoot | 1.00% |
+
+The step timestamp is measured from the start of the capture. Settling time is measured from the step at `time_s = 1.00`, so the default result corresponds to `time_s = 2.40` in the CSV.
+
+```sh
+python3 step_response_lab.py examples/sample.csv --settling-band 0.05 --json
+```
+
+With a 5% band, the response settles after **1.20 s**. The sample at `time_s = 2.20` has `output = 0.98`, and all later samples stay within 5% of the final output of `1.00`. The rise time and overshoot stay the same because changing the settling band only changes how settling time is measured.
+
 ## Metrics
 
 - **Initial output:** mean output before the detected setpoint change.
